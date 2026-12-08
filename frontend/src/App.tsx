@@ -13,6 +13,14 @@ import { PasswordsPage } from "@/pages/PasswordsPage";
 import { PoliciesPage } from "@/pages/PoliciesPage";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { UsersPage } from "@/pages/UsersPage";
+import { AccessHistory } from "@/pages/zero-trust/AccessHistory";
+import { AccessPolicies } from "@/pages/zero-trust/AccessPolicies";
+import { IdentityVerification } from "@/pages/zero-trust/IdentityVerification";
+import { MFAManagement } from "@/pages/zero-trust/MFAManagement";
+import { NetworkSecurity } from "@/pages/zero-trust/NetworkSecurity";
+import { SecurityAlerts } from "@/pages/zero-trust/SecurityAlerts";
+import { TrustedDevices } from "@/pages/zero-trust/TrustedDevices";
+import { ZeroTrustDashboard } from "@/pages/zero-trust/ZeroTrustDashboard";
 
 const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { admin, loading } = useAuth();
@@ -53,6 +61,14 @@ export const App: React.FC = () => {
             <Route path="network-lab" element={<CiscoLabPage />} />
             <Route path="logs" element={<LogsPage />} />
             <Route path="settings" element={<SettingsPage />} />
+            <Route path="zero-trust" element={<ZeroTrustDashboard />} />
+            <Route path="zero-trust/identity" element={<IdentityVerification />} />
+            <Route path="zero-trust/mfa" element={<MFAManagement />} />
+            <Route path="zero-trust/devices" element={<TrustedDevices />} />
+            <Route path="zero-trust/policies" element={<AccessPolicies />} />
+            <Route path="zero-trust/network" element={<NetworkSecurity />} />
+            <Route path="zero-trust/alerts" element={<SecurityAlerts />} />
+            <Route path="zero-trust/history" element={<AccessHistory />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

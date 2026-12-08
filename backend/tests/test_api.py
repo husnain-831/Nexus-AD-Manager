@@ -18,7 +18,7 @@ BACKEND_ROOT = Path(__file__).resolve().parents[1]
 if str(BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(BACKEND_ROOT))
 
-from app.db.database import engine  # noqa: E402
+from app.db.database import Base, engine  # noqa: E402
 from app.main import app  # noqa: E402
 from app.services.ad_client import (  # noqa: E402
     _days_to_filetime_interval,
@@ -30,22 +30,11 @@ from app.services.ad_client import (  # noqa: E402
 
 @pytest.fixture(scope="module")
 def client():
-    if TEST_DATA_DIR.exists():
-        for f in TEST_DATA_DIR.iterdir():
-            f.unlink()
+    Base.metadata.drop_all(bind=engine)
+    Base.metadata.create_all(bind=engine)
     with TestClient(app) as c:
         yield c
     engine.dispose()
-    if TEST_DATA_DIR.exists():
-        for f in TEST_DATA_DIR.iterdir():
-            try:
-                f.unlink()
-            except OSError:
-                pass
-        try:
-            TEST_DATA_DIR.rmdir()
-        except OSError:
-            pass
 
 
 def test_filetime_helpers():

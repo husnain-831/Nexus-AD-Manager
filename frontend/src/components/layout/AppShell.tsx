@@ -6,15 +6,22 @@ import {
   ChevronLeft,
   ChevronRight,
   FileCode2,
+  Fingerprint,
+  History,
   KeyRound,
+  Laptop,
   LayoutDashboard,
+  Lock,
   LogOut,
   Monitor,
   Network,
   Search,
   Settings,
   Shield,
+  ShieldAlert,
   ShieldCheck,
+  Sliders,
+  UserCheck,
   UserCog,
   Users,
 } from "lucide-react";
@@ -28,7 +35,7 @@ interface NavItem {
   to: string;
   label: string;
   icon: React.FC<{ className?: string }>;
-  section: "Identity" | "Infrastructure" | "Governance";
+  section: "Identity" | "Infrastructure" | "Zero Trust Security" | "Governance";
 }
 
 const NAV_ITEMS: NavItem[] = [
@@ -40,6 +47,14 @@ const NAV_ITEMS: NavItem[] = [
   { to: "/passwords", label: "Password & Accounts", icon: KeyRound, section: "Infrastructure" },
   { to: "/policies", label: "Group Policies", icon: FileCode2, section: "Infrastructure" },
   { to: "/network-lab", label: "Cisco Network Lab", icon: Network, section: "Infrastructure" },
+  { to: "/zero-trust", label: "Zero Trust Dashboard", icon: Lock, section: "Zero Trust Security" },
+  { to: "/zero-trust/identity", label: "Identity Verification", icon: UserCheck, section: "Zero Trust Security" },
+  { to: "/zero-trust/mfa", label: "MFA Management", icon: Fingerprint, section: "Zero Trust Security" },
+  { to: "/zero-trust/devices", label: "Trusted Devices", icon: Laptop, section: "Zero Trust Security" },
+  { to: "/zero-trust/policies", label: "Access Policies", icon: Sliders, section: "Zero Trust Security" },
+  { to: "/zero-trust/network", label: "Network Security", icon: Network, section: "Zero Trust Security" },
+  { to: "/zero-trust/alerts", label: "Security Alerts", icon: ShieldAlert, section: "Zero Trust Security" },
+  { to: "/zero-trust/history", label: "Access Request History", icon: History, section: "Zero Trust Security" },
   { to: "/logs", label: "Activity Logs", icon: Activity, section: "Governance" },
   { to: "/settings", label: "System Settings", icon: Settings, section: "Governance" },
 ];
@@ -86,7 +101,7 @@ export const AppShell: React.FC = () => {
     setGlobalQuery("");
   };
 
-  const sections: NavItem["section"][] = ["Identity", "Infrastructure", "Governance"];
+  const sections: NavItem["section"][] = ["Identity", "Infrastructure", "Zero Trust Security", "Governance"];
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900">
@@ -137,7 +152,7 @@ export const AppShell: React.FC = () => {
                     <NavLink
                       key={item.to}
                       to={item.to}
-                      end={item.to === "/"}
+                      end={item.to === "/" || item.to === "/zero-trust"}
                       title={collapsed ? item.label : undefined}
                       className={({ isActive }) =>
                         cn(

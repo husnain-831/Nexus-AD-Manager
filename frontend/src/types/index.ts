@@ -195,3 +195,188 @@ export interface CiscoLabBlueprint {
   server_pt_services: { service: string; status: string; details: string }[];
   verification_tests: { id: string; test: string; command: string; expected: string }[];
 }
+
+// --- Zero Trust Security Module (Part 2) ---
+
+export type PolicyDecision = "ALLOW" | "DENY" | "REQUIRE_MFA" | "REQUIRE_ADMIN_APPROVAL";
+
+export interface ZeroTrustDashboardData {
+  directory_mode: DirectoryMode;
+  overall_status: string;
+  metrics: {
+    total_devices: number;
+    trusted_devices: number;
+    untrusted_devices: number;
+    total_access_requests: number;
+    allowed_requests: number;
+    denied_requests: number;
+    open_security_alerts: number;
+    total_security_alerts: number;
+    failed_auth_attempts: number;
+    mfa_enabled_users: number;
+    active_policies: number;
+  };
+  device_trust_chart: { name: string; value: number; color: string }[];
+  access_decision_chart: { name: string; value: number; color: string }[];
+  department_security_stats: { department: string; allowed: number; denied: number; challenged: number }[];
+  recent_access_events: {
+    id: number;
+    request_id: string;
+    username: string;
+    user_department: string;
+    device_name: string;
+    resource: string;
+    decision: PolicyDecision;
+    policy_name: string;
+    is_simulated: boolean;
+    created_at: string;
+  }[];
+  recent_alerts: {
+    id: number;
+    title: string;
+    severity: string;
+    status: string;
+    is_simulated: boolean;
+    created_at: string;
+  }[];
+}
+
+export interface RegisteredDeviceItem {
+  id: number;
+  device_uid: string;
+  device_name: string;
+  owner_username: string;
+  department: string;
+  operating_system: string;
+  os_version: string;
+  device_fingerprint: string;
+  trust_status: "trusted" | "untrusted" | "revoked";
+  registration_status: "pending_approval" | "approved" | "revoked";
+  approved_by?: string | null;
+  approved_at?: string | null;
+  last_seen_at?: string | null;
+  notes: string;
+  created_at?: string | null;
+}
+
+export interface MFASettingsItem {
+  username: string;
+  is_enabled: boolean;
+  is_verified: boolean;
+  failed_attempts: number;
+  last_verified_at?: string | null;
+  backup_codes_remaining: number;
+}
+
+export interface AccessPolicyItem {
+  id: number;
+  name: string;
+  description: string;
+  resource: string;
+  department_scope: string;
+  allowed_roles: string[];
+  allowed_groups: string[];
+  allowed_vlans: number[];
+  require_trusted_device: boolean;
+  require_mfa: boolean;
+  require_admin_approval_on_untrusted: boolean;
+  effect: "ALLOW" | "DENY";
+  priority: number;
+  is_active: boolean;
+  created_by: string;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
+export interface AccessEvaluationResult {
+  request_id: string;
+  decision: PolicyDecision;
+  reason: string;
+  username: string;
+  user_department: string;
+  user_role: string;
+  resource: string;
+  device_uid?: string | null;
+  device_trust_status: string;
+  policy_name: string;
+  checks: Record<string, unknown>;
+  alert_triggered: boolean;
+  is_simulated: boolean;
+}
+
+export interface AccessLogItem {
+  id: number;
+  request_id: string;
+  username: string;
+  user_role: string;
+  user_department: string;
+  device_id?: number | null;
+  device_name: string;
+  device_trust_status: string;
+  resource: string;
+  action: string;
+  source_vlan?: number | null;
+  source_ip: string;
+  mfa_verified: boolean;
+  policy_name: string;
+  decision: PolicyDecision;
+  reason: string;
+  is_simulated: boolean;
+  created_at: string;
+}
+
+export interface SecurityAlertItem {
+  id: number;
+  alert_type: string;
+  severity: "low" | "medium" | "high" | "critical";
+  title: string;
+  description: string;
+  username: string;
+  device_id?: number | null;
+  resource: string;
+  status: "open" | "acknowledged" | "resolved";
+  is_simulated: boolean;
+  acknowledged_by?: string | null;
+  acknowledged_at?: string | null;
+  created_at: string;
+}
+
+export interface AuthEventItem {
+  id: number;
+  username: string;
+  auth_method: string;
+  outcome: "success" | "failure";
+  failure_reason: string;
+  source_ip: string;
+  device_uid: string;
+  is_simulated: boolean;
+  created_at: string;
+}
+
+export interface NetworkSecurityData {
+  simulation_disclaimer: string;
+  vlans: CiscoLabBlueprint["vlans"];
+  acl_rules: CiscoLabBlueprint["acl_rules"];
+  segmentation_policies: { source: string; destination: string; policy: string; enforcement: string }[];
+  simulated_blocked_connections: {
+    id: string;
+    source_vlan: number;
+    source_ip: string;
+    dest_ip: string;
+    protocol: string;
+    acl: string;
+    action: string;
+  }[];
+  network_security_events: {
+    id: number;
+    request_id: string;
+    username: string;
+    source_vlan?: number | null;
+    source_ip: string;
+    resource: string;
+    decision: string;
+    reason: string;
+    is_simulated: boolean;
+    created_at: string;
+  }[];
+}
